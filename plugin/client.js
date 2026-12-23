@@ -51,7 +51,7 @@ function budgetBadge(pressure) {
   const hint = BAND_HINT[level] ?? ''
   const text = hint === '' ? `${pct}%` : `${pct}% · ${hint}`
   const detail = [`上下文约 ${pct}%`, `档位：${BAND_LABEL[level] ?? level}`, `剩余约 ${headroom} tokens`]
-  if (level === 'orange' || level === 'red') detail.push('用 /handoff 打包后再开新会话')
+  if (level === 'orange' || level === 'red') detail.push('用 /noise-strip 省思考或 /handoff 打包后再开新会话')
   return { level, color: BAND_COLOR[level] ?? BAND_COLOR.unknown, pct, text, title: detail.join(' · ') }
 }
 
@@ -207,7 +207,7 @@ window.__ModuleLoader__.load({
           ? '已新建会话并放好交接指令；在左侧点开那条新会话即可继续。'
           : status === 'error'
             ? '没能自动新建，可手动开新会话，再粘一句「读 .context-keeper/handoff 最新包接着做」。'
-            : `上下文 ${badge.pct}% · ${BAND_LABEL[badge.level] ?? badge.level}，建议先 /handoff 打包，再开新会话继续。`
+            : `上下文 ${badge.pct}% · ${BAND_LABEL[badge.level] ?? badge.level}，建议先 /noise-strip 省思考，或 /handoff 打包后开新会话继续。`
 
       return react.createElement(
         'div',

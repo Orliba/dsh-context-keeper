@@ -14,17 +14,57 @@ killed it. See [Why this does not reduce thinking](#why-this-does-not-reduce-thi
 
 ## Compatibility
 
-- **DeepSeek Harness `>= 0.2.0-rc.1`** — declared in `package.json` under `dsh.engines.dsh`.
+- **DeepSeek Harness `>= 0.2.0-rc.1 < 0.3.0-0`** — declared in `package.json` under `dsh.engines.dsh`.
 - **Node.js `>= 22`** — the plugin uses the built-in `zlib.zstdDecompressSync`.
-- **Verified on:** DSH Desktop **44.7.0** (Windows) — the context badge mounts and
-  renders in the turn footer, and `/context-watch` / `/handoff` run against local
-  session files.
+- **Verified on:** DSH **0.2.2-rc.5** (Desktop, Windows, Electron 44.7.0) — the context badge mounts and
+  renders in the turn footer, and `/context-watch` / `/noise-strip` / `/handoff` run against local
+  session files. Offline suites: 10 files. v1.1 adds `appendPluginRecord` +
+  `ctx.sessions.registerMessageProjection` (public DSH APIs) and `ctx.llm.stream` for `/handoff smart`.
 
 The plugin relies on public DSH APIs: `systemPrompt.section`, `commands.register`,
 the `conversation.chat.turnTail` / `conversation.composer.dock` seats, and the
 `contextPressure` projection. If a future build changes those, the host half warns
 once and registers nothing instead of taking the host down; the client half simply
 renders nothing when its projection is unavailable.
+
+---
+
+## What v1.1 adds: noise-free compression & model-curated handoff
+
+Two ways to spend fewer tokens in a long session without cutting it and without
+losing what the work relied on.
+
+### `/noise-strip` — stop re-sending old thinking blocks (same session, zero model calls)
+
+Earlier assistant reasoning blocks stay in the UI and in the durable log, but
+they do not need to be **sent** to the model again on every later turn.
+`/noise-strip` appends one durable plugin record (`plugin:context-keeper/noise-strip`,
+`ignorable: true`) naming the surface nodes whose reasoning should be hidden, and
+registers a pure `MessageProjection` for that record via
+`ctx.sessions.registerMessageProjection`. From the next request on,
+`Session.deriveMessages()` — and therefore the request — carries those assistant
+messages with their reasoning blocks removed. The UI and the `.zstd` log keep
+the original; nothing is deleted, and the original transcript is still in the
+full archive.
+
+- The newest assistant message keeps its reasoning by default (an in-flight
+  tool loop may still be continuing on it). `/noise-strip all` targets it too.
+- `source.replayState.blocks` is filtered in lockstep with `content[]`: the
+  DeepSeek adapter requires the replay envelope to be index-aligned with the
+  blocks and degrades replay on a count mismatch.
+- A reasoning-only message becomes a one-block placeholder text (providers
+  reject empty content).
+- No model call, no new session, no config.
+
+### `/handoff smart` — let the session's model choose what to keep
+
+Plain `/handoff` writes the deterministic package (sections 1–8, zero model
+calls). `/handoff smart` additionally sends the same session's routed model a
+noise-free dialogue digest (`[#seq]`-marked, reasoning skipped) plus a compact
+summary of the mechanical materials, asks it which things a fresh session really
+must keep, and splices its Markdown answer into the package as **section 9
+"模型精编"**. One model call on the session's current route and model; a timeout
+or error leaves the package untouched and the command result says why.
 
 ---
 
@@ -255,9 +295,11 @@ src/session.mjs     session file -> reasoning records + full detail (users/tools
 src/metrics.mjs     pure metric functions
 src/budget.mjs      pure context-budget math (occupancy, bands, ETA)
 src/handoff.mjs     pure handoff packaging + archive rendering
+src/noise.mjs       pure reasoning-block removal + the noise-strip message projection
+src/smart-handoff.mjs  digest / prompt / section-9 splice for `handoff smart`
 src/zstd.mjs        multi-frame decoder
 src/render.mjs      table/report formatting
-plugin/index.mjs    the host plugin (rule sections + /context-watch + /handoff)
+plugin/index.mjs    the host plugin (rule sections + /context-watch + /noise-strip + /handoff)
 plugin/client.js    the client half (turnTail context badge, colour dot)
 plugin/rule.mjs     the rule text
 test/               plugin, budget, handoff, client-badge, activation and e2e prompt tests

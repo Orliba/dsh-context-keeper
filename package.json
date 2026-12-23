@@ -1,7 +1,7 @@
 {
   "name": "dsh-context-keeper",
-  "version": "1.0.0",
-  "description": "Teach a DeepSeek Harness agent to reason well, watch its context budget, and hand off long sessions. Host plugin plus an offline trace analyzer.",
+  "version": "1.1.0",
+  "description": "Teach a DeepSeek Harness agent to reason well, watch its context budget, hide old thinking blocks from the model, and hand off long sessions. Host plugin plus an offline trace analyzer.",
   "type": "module",
   "license": "MIT",
   "author": {
@@ -28,7 +28,9 @@
     "./session": "./src/session.mjs",
     "./cli": "./src/index.mjs",
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./noise": "./src/noise.mjs",
+    "./smart-handoff": "./src/smart-handoff.mjs"
   },
   "files": [
     "bin",
@@ -56,11 +58,14 @@
     "context-budget",
     "token",
     "handoff",
-    "session"
+    "session",
+    "context-compression",
+    "reasoning-removal",
+    "projection"
   ],
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.1"
+      "dsh": ">=0.2.0-rc.1 <0.3.0-0"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -71,8 +76,11 @@
   },
   "scripts": {
     "start": "node bin/cli.mjs",
-    "check": "node --check bin/cli.mjs && node --check plugin/index.mjs && node --check plugin/rule.mjs && node --check plugin/client.js && node --check src/session.mjs && node --check src/budget.mjs && node --check src/handoff.mjs",
-    "test": "node test/budget.test.mjs && node test/client-badge.test.mjs && node test/client-boot.test.mjs && node test/plugin.test.mjs && node test/activation.test.mjs && node test/handoff.test.mjs && node test/integration-commands.test.mjs && node test/e2e-prompt.test.mjs"
+    "check": "node --check bin/cli.mjs && node --check plugin/index.mjs && node --check plugin/rule.mjs && node --check plugin/client.js && node --check src/session.mjs && node --check src/budget.mjs && node --check src/handoff.mjs && node --check src/noise.mjs && node --check src/smart-handoff.mjs",
+    "test": "node test/budget.test.mjs && node test/client-badge.test.mjs && node test/client-boot.test.mjs && node test/plugin.test.mjs && node test/activation.test.mjs && node test/handoff.test.mjs && node test/noise.test.mjs && node test/smart-handoff.test.mjs && node test/integration-commands.test.mjs && node test/e2e-prompt.test.mjs"
   },
-  "dependencies": {}
+  "dependencies": {},
+  "peerDependencies": {
+    "@deepseek-ai/dsh-session": ">=0.2.0-0"
+  }
 }

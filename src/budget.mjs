@@ -169,7 +169,7 @@ export function formatBadge(budget, extra = {}) {
     detail.push(`剩余约 ${budget.headroomTokens} tokens`)
   }
   if (Number.isFinite(extra.turnsToRed)) detail.push(`约 ${extra.turnsToRed} 轮后到红档`)
-  if (level === 'orange' || level === 'red') detail.push('用 /handoff 打包后再开新会话')
+  if (level === 'orange' || level === 'red') detail.push('用 /noise-strip 省思考或 /handoff 打包后再开新会话')
 
   return { level, color, pct, text, title: detail.join(' · ') }
 }

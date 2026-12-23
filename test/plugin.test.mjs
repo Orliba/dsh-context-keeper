@@ -82,7 +82,7 @@ console.log('context-keeper host plugin (v3)')
   check('inject declares nothing beyond systemPrompt + commands', inject.every((s) => allowed.has(s)), JSON.stringify(inject))
 }
 
-// 1. Default mount registers two static sections and two commands.
+// 1. Default mount registers two static sections and three commands.
 {
   const { ctx, sections, commands, warnings } = fakeCtx()
   apply(ctx, {})
@@ -100,6 +100,7 @@ console.log('context-keeper host plugin (v3)')
 
   const names = commands.map((c) => c.name).sort()
   check('registers context-watch command', names.includes('context-watch'), JSON.stringify(names))
+  check('registers noise-strip command', names.includes('noise-strip'), JSON.stringify(names))
   check('registers handoff command', names.includes('handoff'), JSON.stringify(names))
   check('command handlers are functions', commands.every((c) => typeof c.handler === 'function'))
   // 说明行显示在 `/` 菜单里，改成中文，且命令名保持小写（DSH 限制）。
@@ -107,6 +108,7 @@ console.log('context-keeper host plugin (v3)')
   const hasCJK = (s) => /[\u4e00-\u9fff]/.test(String(s))
   check('context-watch description is Chinese', hasCJK(byName['context-watch'].description), byName['context-watch'].description)
   check('handoff description is Chinese', hasCJK(byName['handoff'].description), byName['handoff'].description)
+  check('noise-strip description is Chinese', hasCJK(byName['noise-strip'].description), byName['noise-strip'].description)
   check('descriptions are non-empty', commands.every((c) => typeof c.description === 'string' && c.description.trim() !== ''))
   check('command names stay lowercase', commands.every((c) => /^[a-z][a-z0-9_-]*$/.test(c.name)), JSON.stringify(names))
   check('no warnings on a normal mount', warnings.length === 0, JSON.stringify(warnings))
@@ -158,7 +160,7 @@ console.log('context-keeper host plugin (v3)')
   check('missing section() does not throw', threw === null, threw?.message)
   check('missing section() warns once', seen.length === 1, `got ${seen.length}`)
   check('warning names the plugin', String(seen[0] ?? '').includes('context-keeper'))
-  check('commands still registered without section()', commands.length === 2, `got ${commands.length}`)
+  check('commands still registered without section()', commands.length === 3, `got ${commands.length}`)
 }
 
 // 7. Missing commands degrades: warns once, still registers sections.

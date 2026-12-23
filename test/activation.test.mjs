@@ -95,7 +95,7 @@ console.log('context-keeper activation (v3)')
   }
   check('activates with its own declared inject', threw === null, threw?.message)
   check('registers both prompt sections on activation', calls.length === 2, `got ${calls.length}`)
-  check('registers both commands on activation', cmdCalls.length === 2, `got ${cmdCalls.length}`)
+  check('registers all three commands on activation', cmdCalls.length === 3, `got ${cmdCalls.length}`)
 }
 
 // 2. The injection list itself. Every name here must be a real harness service.
